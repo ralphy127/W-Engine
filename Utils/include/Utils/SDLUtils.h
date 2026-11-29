@@ -20,6 +20,9 @@ public:
     /// @param raw Raw pointer to SDL_Texture.
     /// @return TexturePtr managing the SDL_Texture with SDL_DestroyTexture deleter.
     static TexturePtr makeTexture(SDL_Texture* raw) { return TexturePtr(raw, SDL_DestroyTexture); }
+
+    /// @brief Sets the active draw color on an SDL_Renderer from an SDL_Color.
+    static void setRenderDrawColor(SDL_Renderer& renderer, SDL_Color color);
 };
 
 }

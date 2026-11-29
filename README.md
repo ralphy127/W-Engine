@@ -1,20 +1,32 @@
-# SDL Engine
+# WEngine
 
-Mały silnik 2D (SDL2) współdzielony między grami (`2D-Platformer-refactored`, `scythe`).
+Lightweight 2D game engine written in C++17 and SDL2, shared across games.
 
-- `Utils/` — wektory `f2v`/`i2v`, logowanie SDL, pomocnicze RAII dla SDL
-- `Engine/` — okno/renderer/zegar/kamera, encje, fizyka kafelkowa, poziomy, HUD
+## Structure
 
-## Użycie w grze (CMake)
+- **`Utils/`** (`namespace utils`) — 2D vectors (`f2v`, `i2v`), dependency-free JSON parser/serializer (`JsonValue`), SDL logging (`Logger`), color helpers, and RAII wrappers for SDL resources.
+- **`WEngine/`** (`namespace w_engine`) — SDL2 application & game systems:
+  - **Core & Rendering:** `SDLManager`, `WindowManager`, `RenderManager`, `Settings`, `Clock`, `Camera`, `EventHandler`.
+  - **Entities & Combat:** `Entity`, `Drawable`, `StaticEntity`, `DynamicEntity` (movement, health, timed `AttackData` hitboxes), `DynamicSimpleEntity`, `DynamicSpriteEntity`, `SpriteData`.
+  - **Physics & Levels:** `PhysicsHandler` (continuous swept-AABB tile collision, raycasting, attack hit detection), `Level`, `TileLayer`, `ParallaxLayer`, `ITileClassifier`, JSON room/entity/door/prop loading.
+  - **Assets & HUD:** `TexturesManager`, texture interfaces (`IMapTextures`, `ISpriteTextures`, `ISimpleTextures`), `HUDManager`, `HUDElement`, `ProgressBar`.
+
+## Requirements
+
+- C++17 compiler
+- CMake >= 3.16
+- `SDL2`, `SDL2_image` (either pre-defined CMake targets `SDL2::SDL2` / `SDL2_image::SDL2_image`, or discovered via `pkg-config`)
+
+## Usage in a Game (CMake)
 
 ```cmake
-add_subdirectory(extern/engine)          # submoduł gita lub ścieżka lokalna
-target_link_libraries(MyGame PRIVATE Engine)
+add_subdirectory(extern/wengine) # git submodule or local path
+target_link_libraries(MyGame PRIVATE WEngine)
 ```
 
-Zależności SDL2 / SDL2_image / SDL2_ttf / SDL2_mixer (pkg-config) są dołączane przez target `Engine` (PUBLIC).
+Include headers with `#include <WEngine/...>` / `#include <Utils/...>` and use the `w_engine` and `utils` namespaces. SDL2 and SDL2_image dependencies are propagated transitively by the `WEngine` target (`PUBLIC`).
 
-## Build samodzielny (sprawdzenie, że silnik się kompiluje)
+## Standalone Build
 
 ```bash
 cmake -B build && cmake --build build

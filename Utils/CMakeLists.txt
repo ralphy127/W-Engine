@@ -10,6 +10,6 @@ target_include_directories(Utils
 
 target_link_libraries(Utils
     PUBLIC
-        PkgConfig::SDL2
-        PkgConfig::SDL2_IMAGE
+        ${W_ENGINE_SDL2_TARGET}
+        ${W_ENGINE_SDL2_IMAGE_TARGET}
 )

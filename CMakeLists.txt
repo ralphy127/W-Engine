@@ -1,9 +1,9 @@
 cmake_minimum_required(VERSION 3.16)
-project(SDLEngine VERSION 0.1.0 LANGUAGES CXX)
+project(WEngine VERSION 0.1.0 LANGUAGES CXX)
 
-# Standalone build ma własne ustawienia; jako podprojekt gry dziedziczy je po grze.
+# Standalone build uses its own settings; when included as a subproject, it inherits from the parent project.
 if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
-    set(ENGINE_STANDALONE ON)
+    set(W_ENGINE_STANDALONE ON)
     if("${CMAKE_SOURCE_DIR}" STREQUAL "${CMAKE_BINARY_DIR}")
         message(FATAL_ERROR "In-source builds are not allowed.")
     endif()
@@ -15,12 +15,22 @@ if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
     endif()
 endif()
 
-find_package(PkgConfig REQUIRED)
-pkg_check_modules(SDL2       REQUIRED IMPORTED_TARGET sdl2)
-pkg_check_modules(SDL2_IMAGE REQUIRED IMPORTED_TARGET SDL2_image)
-pkg_check_modules(SDL2_TTF   REQUIRED IMPORTED_TARGET SDL2_ttf)
-pkg_check_modules(SDL2_MIXER REQUIRED IMPORTED_TARGET SDL2_mixer)
+if(TARGET SDL2::SDL2)
+    set(W_ENGINE_SDL2_TARGET SDL2::SDL2)
+else()
+    find_package(PkgConfig REQUIRED)
+    pkg_check_modules(SDL2 REQUIRED IMPORTED_TARGET sdl2)
+    set(W_ENGINE_SDL2_TARGET PkgConfig::SDL2)
+endif()
 
-# Zależności SDL są dołączane do targetów jako PUBLIC, więc gra dostaje je automatycznie.
+if(TARGET SDL2_image::SDL2_image)
+    set(W_ENGINE_SDL2_IMAGE_TARGET SDL2_image::SDL2_image)
+else()
+    find_package(PkgConfig REQUIRED)
+    pkg_check_modules(SDL2_IMAGE REQUIRED IMPORTED_TARGET SDL2_image)
+    set(W_ENGINE_SDL2_IMAGE_TARGET PkgConfig::SDL2_IMAGE)
+endif()
+
+# SDL dependencies are linked as PUBLIC on targets, so the game receives them transitively.
 add_subdirectory(Utils)
-add_subdirectory(Engine)
+add_subdirectory(WEngine)
